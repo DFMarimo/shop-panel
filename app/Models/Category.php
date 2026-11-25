@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable(['parent_id', 'name', 'slug', 'level', 'is_active'])]
+class Category extends Model
+{
+    use SoftDeletes;
+
+    public const MAX_LEVEL = 3;
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'level' => 'integer',
+    ];
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(\App\Models\Product::class, 'category_id');
+    }
+
+    public function isLeaf(): bool
+    {
+        return !$this->children()->exists();
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeRoots(Builder $query): Builder
+    {
+        return $query->whereNull('parent_id');
+    }
+
+    public function scopeLeaves(Builder $query): Builder
+    {
+        return $query->doesntHave('children');
+    }
+}

@@ -20,7 +20,7 @@ final class CreateProductVariantAction
 
             $variant = $product->variants()->create($data->toArray());
 
-            if (! empty($data->attributeValueIds)) {
+            if (!empty($data->attributeValueIds)) {
                 $variant->attributeValues()->sync($data->attributeValueIds);
             }
 
